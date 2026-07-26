@@ -8,6 +8,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 
+# Claude Code's postinstall downloads its platform-native binary, so unlike
+# pi it needs to run normally (no --ignore-scripts).
+RUN npm install -g @anthropic-ai/claude-code
+
 USER agent
 WORKDIR /workspace
 

@@ -1,12 +1,13 @@
-# pi.dev agent sandbox
+# pi.dev / Claude Code agent sandbox
 
-Runs the pi.dev coding agent in a resource-limited Docker container, with a
-sidecar proxy that holds the real Anthropic/xAI API keys so the agent
-container never sees them.
+Runs the pi.dev coding agent and/or the Claude Code CLI (`claude`) in a
+resource-limited Docker container, with a sidecar proxy that holds the real
+Anthropic/xAI API keys so the agent container never sees them. Both CLIs are
+installed in the same image; `docker exec` in and run whichever you want.
 
 ## Layout
 
-- `Dockerfile` — the agent container (pi.dev CLI).
+- `Dockerfile` — the agent container (pi.dev CLI + Claude Code CLI).
 - `docker-compose.yml` — wires up `agent` + `token-proxy`, resource limits,
   and the workspace mount.
 - `token-proxy/` — small Node proxy. Holds the real API keys and injects
@@ -15,6 +16,15 @@ container never sees them.
 - `pi-config/models.json` — bind-mounted to `/home/agent/.pi/agent/models.json`
   in the agent container. This is what tells pi to send Anthropic/xAI
   requests to `token-proxy` instead of the real provider hosts (see below).
+  Claude Code doesn't need an equivalent file — it just reads
+  `ANTHROPIC_BASE_URL` from the environment (set in `docker-compose.yml`).
+- `dot-home/` — bind-mounted to `/home/agent` as a whole (not split into
+  per-tool mounts). Contains `.pi/` (pi's config/session state) and
+  `.claude` + `.claude.json` (Claude Code's). It has to be the *whole* home
+  directory, not individual files/subdirectories, because the container's
+  root filesystem is `read_only` — both CLIs do atomic config writes
+  (temp file + rename in the same directory), which fails if the parent
+  directory isn't on a writable mount even when the target file is.
 - `workspace/` — bind-mounted into the agent container at `/workspace`. This
   is the only part of your filesystem the agent can see or write to.
 
@@ -41,6 +51,14 @@ Note: pi's credential resolution priority is CLI `--api-key` flag → `auth.json
 the container (it would write a real key into `auth.json`, which would then
 take priority over the placeholder env var and bypass token-proxy entirely).
 
+Claude Code works the same way but more simply: it just reads
+`ANTHROPIC_BASE_URL` (set to `http://token-proxy:8080/anthropic` in
+`docker-compose.yml`) and attaches `ANTHROPIC_API_KEY` (the placeholder) as
+the request header, which `token-proxy` swaps out same as above. Don't run
+`claude /login` (or `claude setup-token`) inside the container for the same
+reason as pi's `/login` — it would persist a real credential into
+`dot-home/.claude/` and bypass the proxy.
+
 As a backstop, `token-proxy` also scans outbound request bodies for the
 literal real key strings and blocks the request if found, in case a key
 ever ends up in the agent's environment some other way (e.g. read from a
@@ -56,27 +74,34 @@ This does **not** protect against everything — see Limitations.
    cp .env.example .env
    ```
 
-2. Fill in the pi.dev install step in `Dockerfile` (marked `TODO`).
+2. Put whatever files/folders the agent needs to work on into `./workspace`.
 
-3. Put whatever files/folders the agent needs to work on into `./workspace`.
-
-4. (Recommended) Give pi a system prompt to make it work less independently. Pi
-   doesn't ask for confirmation before running commands or editing files the
-   way e.g. Claude Code does, so without one it'll act on anything it
-   decides to do, no questions asked:
+3. Seed `dot-home/` from the example:
 
    ```
-   cp -R dot-pi-example dot-pi
+   cp -R dot-home-example dot-home
    ```
 
-   Edit `workspace/.pi/agent/SYSTEM.md` to taste — pi reads it from
+   (Recommended, pi only) Give pi a system prompt to make it work less
+   independently. Pi doesn't ask for confirmation before running commands or
+   editing files the way Claude Code does, so without one it'll act on
+   anything it decides to do, no questions asked. Edit
+   `dot-home/.pi/agent/SYSTEM.md` to taste — pi reads it from
    `~/.pi/agent/SYSTEM.md`, which is why it needs to land under
-   `workspace/.pi` (bind-mounted to `/home/agent/.pi` in the container).
+   `dot-home/.pi` (bind-mounted to `/home/agent` in the container).
 
-5. Build and run:
+4. Build and run:
 
    ```
    docker compose up --build
+   ```
+
+5. Exec into the running container and run whichever CLI you want:
+
+   ```
+   docker compose exec agent bash
+   pi        # pi.dev coding agent
+   claude    # Claude Code
    ```
 
 ## Resource limits (the "don't thrash my machine" protection)
