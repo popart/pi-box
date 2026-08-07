@@ -27,9 +27,11 @@ services:
       # the real key before forwarding upstream.
       - ANTHROPIC_API_KEY=placeholder-anthropic
       - XAI_API_KEY=placeholder-xai
+      - QWEN_API_KEY=placeholder-qwen
       # Routes Claude Code's own Anthropic API calls through token-proxy,
       # same pattern as pi-config/models.json does for pi.
       - ANTHROPIC_BASE_URL=http://token-proxy:8080/anthropic
+      - QWEN_BASE_URL=http://token-proxy:8080/qwen
       # Add one line per extra paid (non-LLM) service, e.g.:
       # - ACME_API_KEY=placeholder-acme
       # - ACME_BASE_URL=http://token-proxy:8080/acme

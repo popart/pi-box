@@ -21,6 +21,12 @@ const PROVIDERS = {
     header: "authorization",
     prefix: "Bearer ",
   },
+  qwen: {
+    host: "dashscope-intl.aliyuncs.com/apps/anthropic",
+    envVar: "REAL_QWEN_API_KEY",
+    header: "authorization",
+    prefix: "Bearer ",
+  },
   // acme: {
   //   host: "api.acme.com",
   //   envVar: "REAL_ACME_API_KEY",
