@@ -19,6 +19,10 @@ services:
       # Tells pi to route the anthropic/xai providers through token-proxy
       # instead of hitting api.anthropic.com / api.x.ai directly.
       - ./pi-config/models.json:/home/agent/.pi/agent/models.json:ro
+      # Persists the Go build cache across container restarts (GOCACHE is
+      # pointed here in the Dockerfile) instead of living on the tmpfs
+      # ~/.cache mount, which gets wiped every time.
+      - gocache:/home/agent/.gocache
     working_dir: /workspace
     environment:
       # Placeholder tokens — the agent never sees the real ones. Pi still
@@ -82,3 +86,6 @@ services:
 networks:
   agentnet:
     driver: bridge
+
+volumes:
+  gocache:
