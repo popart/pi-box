@@ -71,8 +71,8 @@ services:
     build: ./token-proxy
     environment:
       # Real secrets live only here, never in the agent container.
-      - REAL_ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - REAL_XAI_API_KEY=${XAI_API_KEY}
+      - REAL_ANTHROPIC_API_KEY=${PROXY_ANTHROPIC_API_KEY}
+      - REAL_XAI_API_KEY=${PROXY_XAI_API_KEY}
       # Add one line per extra paid service:
       # - REAL_ACME_API_KEY=${ACME_API_KEY}
       # Logs outgoing request method/URL/headers (key redacted) + upstream
