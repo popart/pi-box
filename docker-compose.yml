@@ -29,11 +29,13 @@ services:
       # sends these as the Authorization/x-api-key header on requests (now
       # routed to token-proxy per models.json above); token-proxy swaps in
       # the real key before forwarding upstream.
+      - OPENAI_API_KEY=placeholder-openai
       - ANTHROPIC_API_KEY=placeholder-anthropic
       - XAI_API_KEY=placeholder-xai
-      - QWEN_API_KEY=placeholder-qwen
+      - QWEN_TOKEN_PLAN_API_KEY=placeholder-qwen
       # Routes Claude Code's own Anthropic API calls through token-proxy,
       # same pattern as pi-config/models.json does for pi.
+      - OPENAI_BASE_URL=http://token-proxy:8080/openai
       - ANTHROPIC_BASE_URL=http://token-proxy:8080/anthropic
       - QWEN_BASE_URL=http://token-proxy:8080/qwen
       # Add one line per extra paid (non-LLM) service, e.g.:
@@ -71,8 +73,10 @@ services:
     build: ./token-proxy
     environment:
       # Real secrets live only here, never in the agent container.
+      - REAL_OPENAI_API_KEY=${PROXY_OPENAI_API_KEY}
       - REAL_ANTHROPIC_API_KEY=${PROXY_ANTHROPIC_API_KEY}
       - REAL_XAI_API_KEY=${PROXY_XAI_API_KEY}
+      - REAL_QWEN_API_KEY=${PROXY_QWEN_API_KEY}
       # Add one line per extra paid service:
       # - REAL_ACME_API_KEY=${ACME_API_KEY}
       # Logs outgoing request method/URL/headers (key redacted) + upstream

@@ -9,6 +9,12 @@ import net from "node:net";
 //   3. point the agent at http://token-proxy:8080/<route> instead of the
 //      real API, using a placeholder token
 const PROVIDERS = {
+  openai: {
+    host: "api.openai.com",
+    envVar: "REAL_OPENAI_API_KEY",
+    header: "Authorization",
+    prefix: "Bearer ",
+  },
   anthropic: {
     host: "api.anthropic.com",
     envVar: "REAL_ANTHROPIC_API_KEY",
@@ -22,7 +28,7 @@ const PROVIDERS = {
     prefix: "Bearer ",
   },
   qwen: {
-    host: "dashscope-intl.aliyuncs.com/apps/anthropic",
+    host: "dashscope-intl.aliyuncs.com",
     envVar: "REAL_QWEN_API_KEY",
     header: "authorization",
     prefix: "Bearer ",
