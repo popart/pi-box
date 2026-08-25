@@ -23,6 +23,13 @@ RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 # pi it needs to run normally (no --ignore-scripts).
 RUN npm install -g @anthropic-ai/claude-code
 
+# uv manages Python versions/venvs per-project; no system Python needed.
+# UV_CACHE_DIR is pointed at a dedicated named volume (see docker-compose.yml)
+# instead of the default ~/.cache/uv, since ~/.cache is tmpfs (wiped on restart).
+ENV UV_CACHE_DIR=/home/agent/.uvcache
+RUN mkdir -p /home/agent/.uvcache && chown agent:agent /home/agent/.uvcache
+RUN curl -LsSf https://astral.sh/uv/install.sh | UV_INSTALL_DIR=/usr/local/bin sh -s -- --no-modify-path
+
 USER agent
 WORKDIR /workspace
 

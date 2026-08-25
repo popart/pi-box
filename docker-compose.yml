@@ -23,6 +23,7 @@ services:
       # pointed here in the Dockerfile) instead of living on the tmpfs
       # ~/.cache mount, which gets wiped every time.
       - gocache:/home/agent/.gocache
+      - uvcache:/home/agent/.uvcache
     working_dir: /workspace
     environment:
       # Placeholder tokens — the agent never sees the real ones. Pi still
@@ -93,3 +94,4 @@ networks:
 
 volumes:
   gocache:
+  uvcache:
